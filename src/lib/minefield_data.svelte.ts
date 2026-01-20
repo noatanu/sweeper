@@ -40,6 +40,9 @@ export class MinefieldData {
     rows: number = $state(0);
     columns: number = $state(0);
     cells: CellData[] = $state([]);
+    uncoveredCells: number = $state(0);
+    flaggedCells: number = $state(0);
+    trappedCells: number = $state(0);
 
     constructor(rows: number, columns: number, mines: number) {
         this.regenerate(rows, columns, mines);
@@ -57,6 +60,9 @@ export class MinefieldData {
         this.rows = rows;
         this.columns = columns;
         this.cells = [];
+        this.uncoveredCells = 0;
+        this.flaggedCells = 0;
+        this.trappedCells = mines;
 
         const totalCells = rows * columns;
 
@@ -145,9 +151,9 @@ export class MinefieldData {
             return;
         }
 
-        cell.isUncovered = true;
+        this.uncoverCell(pos);
 
-        if (cell.trappedNeighbors > 0) {
+        if (cell.trappedNeighbors > 0) { 
             return;
         }
 
@@ -157,6 +163,25 @@ export class MinefieldData {
             }
 
             this.reveal_rec(neighbor);
+        }
+    }
+
+    uncoverCell(pos: Pos): void {
+        let cell = this.getCell(pos);
+        if (!cell.isUncovered) {
+            cell.isUncovered = true;
+            this.uncoveredCells++;
+        }
+    }
+
+    toggleFlag(pos: Pos): void {
+        let cell = this.getCell(pos);
+        if (cell.isFlagged) {
+            cell.isFlagged = false;
+            this.flaggedCells--;
+        } else {
+            cell.isFlagged = true;
+            this.flaggedCells++;
         }
     }
 }

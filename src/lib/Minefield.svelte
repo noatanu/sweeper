@@ -21,7 +21,7 @@
         }
 
         if (cell.isTrapped) {
-            cell.isUncovered = true;
+            minefield.uncoverCell({ col: col, row: row });
             alive = false;
             console.log("You died.");
             return;
@@ -29,6 +29,8 @@
         }
 
         minefield.reveal_rec({ col: col, row: row });
+
+        checkWin();
     }
 
     function onRightClick(col: number, row: number): void {
@@ -42,7 +44,20 @@
             return;
         }
 
-        cell.isFlagged = !cell.isFlagged;
+        minefield.toggleFlag({ col: col, row: row });
+
+        checkWin();
+    }
+
+    function checkWin() {
+        console.log(minefield.uncoveredCells, minefield.flaggedCells)
+        if (
+            minefield.flaggedCells == minefield.trappedCells &&
+            minefield.uncoveredCells + minefield.flaggedCells ==
+                minefield.columns * minefield.rows
+        ) {
+            console.log("You win!");
+        }
     }
 
     export function reset(cols: number, rows: number, mines: number) {
